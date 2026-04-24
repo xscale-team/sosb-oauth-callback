@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shopify OAuth Callback — SOSB</title>
+<style>
+  body{margin:0;padding:40px;background:#0e0e10;color:#eaeaea;font-family:-apple-system,system-ui,sans-serif}
+  h1{font-size:20px;margin:0 0 16px}
+  code{display:block;background:#17171b;border:1px solid #2a2a31;padding:14px;border-radius:8px;font-size:12px;word-break:break-all;font-family:ui-monospace,Menlo,monospace;margin:12px 0}
+  .ok{color:#4ade80}
+  .warn{color:#ffb547}
+  .err{color:#ff6b6b}
+  a{color:#ffb547}
+  button{background:#ffb547;color:#000;border:0;padding:10px 16px;border-radius:6px;font-weight:600;cursor:pointer;margin-right:8px}
+</style>
+</head>
+<body>
+<h1>Shopify OAuth Callback</h1>
+<div id="status">Processing…</div>
+
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const code = qs.get('code');
+  const shop = qs.get('shop');
+  const state = qs.get('state');
+  const err = qs.get('error');
+  const statusEl = document.getElementById('status');
+
+  if (err) {
+    statusEl.innerHTML = '<p class="err">Error: '+err+'</p>';
+    return;
+  }
+  if (!code) {
+    statusEl.innerHTML = '<p class="warn">No code in URL. Open this page via the Shopify OAuth flow.</p>';
+    return;
+  }
+
+  // Forward the code to the local callback server running on the developer machine.
+  const localUrl = 'http://localhost:8765/callback?' + location.search.slice(1);
+  statusEl.innerHTML =
+    '<p class="ok">Code received. Forwarding to local server…</p>' +
+    '<code>'+code+'</code>' +
+    '<p>If your local server isn\'t running you can paste the code above to Claude manually.</p>' +
+    '<p><button onclick="copyCode()">Copy code</button>' +
+    '<button onclick="retry()">Retry forward</button></p>' +
+    '<p style="color:#8a8a95;font-size:12px">shop='+shop+' · state='+state+'</p>';
+
+  window.copyCode = () => navigator.clipboard.writeText(code);
+  window.retry = () => { window.location.href = localUrl; };
+
+  // Auto-forward after a short delay so the user sees the code
+  setTimeout(() => { window.location.href = localUrl; }, 600);
+})();
+</script>
+</body>
+</html>
